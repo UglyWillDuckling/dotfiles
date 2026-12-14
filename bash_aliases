@@ -78,6 +78,9 @@ alias dcrun='docker compose run'
 alias as-tree='tree --fromfile'
 alias okta-code="google-otp --name='okta aviv' | jq '.token' -r"
 
+### GitHub
+alias prview="gh pr view -w"
+
 function w() {
     which "$@" | bat -l bash
 }
@@ -147,6 +150,9 @@ php_classes_find () {
 ### PHP ###
 
 ### GIT ###
+git_remove_origin() { sed -E 's/origin.*,[[:space:]]//' }
+git_remove_branches_from_log () {sed -E 's/\([a-zA-Z_\ /,->]*\)//'}
+
 git-ls_by_size () {
     git ls-tree -r --long HEAD | sort -k 4 -n -r
 }
@@ -154,7 +160,7 @@ git-select () { git diff --name-only "$@" | fzf -m }
 git-diffselect () { git diff `git-select` }
 
 branches-clean() {
-    git branch --merged | grep -v `git branch --show-current` | grep -v 'master|production|staging|main' | xargs -n 1 git branch -d
+    git branch --color=never --merged | grep -v `git branch --show-current --color=never` | grep -v 'master|production|staging|main' | xargs -n 1 git branch -d
 }
 git-files_between_revs () {
     git diff $1..$2 | grep --color=auto -E "^diff" | cut -d " " -f3 | sed -E 's/^a\///'
@@ -309,14 +315,6 @@ clipc () {
   local short="$(echo $content | trim)"
   echo ${(%):-"%B$short%b copied to clipboard."}
 }
-
-### GIT
-git_remove_origin() { sed -E 's/origin.*,[[:space:]]//' }
-git_remove_branches_from_log () {sed -E 's/\([a-zA-Z_\ /,->]*\)//'}
-branches-clean() {
-    git branch --merged | grep -v `git branch --show-current` | while read branch; do git branch -d $branch; done
-}
-### GIT
 
 sqlresult2csv () {
     trim_all | grep -v '^\+' | awk 'BEGIN { FS="|"; OFS=","}{$1=$1}1' | awk '{$1=$1};1' | sed -E 's/\s+/ /g' | sed -E 's/^,//;s/,$//g' | sed -E 's/,$//g' | trim_all
